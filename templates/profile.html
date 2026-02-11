@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Farmer Profile - AI Crop Recommendation</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            padding-bottom: 40px;
+        }
+
+        /* Navbar */
+        .navbar {
+            width: 100%;
+            padding: 18px 50px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            transition: all 0.3s ease;
+        }
+
+        .logo {
+            font-size: 26px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #2e7d32 0%, #4caf50 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-family: 'Poppins', sans-serif;
+            letter-spacing: -0.5px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 32px;
+            align-items: center;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #333;
+            font-size: 16px;
+            font-weight: 500;
+            position: relative;
+            transition: color 0.3s ease;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(135deg, #2e7d32 0%, #4caf50 100%);
+            transition: width 0.3s ease;
+        }
+
+        .nav-links a:hover {
+            color: #2e7d32;
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        .icons {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        /* Dark/Light toggle button */
+        .toggle-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 10px 18px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 13px;
+            color: white;
+            font-weight: 500;
+            border: none;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .toggle-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        /* Account icon with dropdown */
+        .account-wrapper {
+            position: relative;
+        }
+
+        .account-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 18px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .account-icon:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        /* Dropdown menu */
+        .profile-dropdown {
+            position: absolute;
+            top: calc(100% + 10px);
+            right: 0;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+            min-width: 200px;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-10px);
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 1000;
+            overflow: hidden;
+        }
+
+        .account-wrapper:hover .profile-dropdown {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .profile-dropdown::before {
+            content: '';
+            position: absolute;
+            top: -8px;
+            right: 20px;
+            width: 0;
+            height: 0;
+            border-left: 8px solid transparent;
+            border-right: 8px solid transparent;
+            border-bottom: 8px solid white;
+        }
+
+        .dropdown-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 20px;
+            color: #333;
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .dropdown-item:last-child {
+            border-bottom: none;
+        }
+
+        .dropdown-item:hover {
+            background: linear-gradient(135deg, rgba(46, 125, 50, 0.05) 0%, rgba(76, 175, 80, 0.05) 100%);
+            color: #2e7d32;
+            padding-left: 24px;
+        }
+
+        .dropdown-item-icon {
+            font-size: 18px;
+            width: 24px;
+            text-align: center;
+        }
+
+        /* Profile Container */
+        .profile-container {
+            max-width: 1000px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .profile-header {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .profile-avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #2e7d32 0%, #4caf50 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            color: white;
+            margin: 0 auto 20px;
+            box-shadow: 0 8px 25px rgba(46, 125, 50, 0.3);
+        }
+
+        .profile-header h1 {
+            font-size: 32px;
+            font-weight: 700;
+            color: #2e7d32;
+            margin-bottom: 8px;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .profile-header p {
+            font-size: 16px;
+            color: #666;
+        }
+
+        /* Profile Sections */
+        .profile-section {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+            margin-bottom: 30px;
+        }
+
+        .profile-section h2 {
+            font-size: 24px;
+            font-weight: 700;
+            color: #2e7d32;
+            margin-bottom: 25px;
+            font-family: 'Poppins', sans-serif;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+        }
+
+        .info-item {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .info-label {
+            font-size: 13px;
+            font-weight: 600;
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .info-value {
+            font-size: 16px;
+            font-weight: 500;
+            color: #333;
+            padding: 12px 16px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border: 2px solid #e0e0e0;
+            transition: all 0.3s ease;
+        }
+
+        .info-value.editable {
+            cursor: pointer;
+        }
+
+        .info-value.editable:hover {
+            border-color: #2e7d32;
+            background: #f0f7f0;
+        }
+
+        .info-value input {
+            width: 100%;
+            border: none;
+            background: transparent;
+            font-size: 16px;
+            font-weight: 500;
+            color: #333;
+            font-family: 'Inter', sans-serif;
+            outline: none;
+        }
+
+        .edit-btn {
+            background: linear-gradient(135deg, #2e7d32 0%, #4caf50 100%);
+            color: white;
+            border: none;
+            padding: 12px 28px;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(46, 125, 50, 0.3);
+            margin-top: 20px;
+        }
+
+        .edit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(46, 125, 50, 0.4);
+        }
+
+        .save-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .save-btn:hover {
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .cancel-btn {
+            background: #6c757d;
+            margin-left: 10px;
+        }
+
+        .cancel-btn:hover {
+            box-shadow: 0 6px 20px rgba(108, 117, 125, 0.4);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .stat-item {
+            background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            border: 2px solid #e0e0e0;
+        }
+
+        .stat-number {
+            font-size: 28px;
+            font-weight: 700;
+            color: #2e7d32;
+            font-family: 'Poppins', sans-serif;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: #666;
+            font-weight: 500;
+        }
+
+        /* Dark Mode */
+        .dark {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: white;
+        }
+
+        .dark .navbar {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            backdrop-filter: none;
+        }
+
+        .dark .nav-links a {
+            color: #e0e0e0;
+        }
+
+        .dark .nav-links a:hover {
+            color: #4caf50;
+        }
+
+        .dark .profile-header,
+        .dark .profile-section {
+            background: #1e1e1e;
+            color: #e0e0e0;
+        }
+
+        .dark .profile-header h1 {
+            color: #4caf50;
+        }
+
+        .dark .profile-section h2 {
+            color: #4caf50;
+            border-bottom-color: #333;
+        }
+
+        .dark .info-value {
+            background: #2a2a3e;
+            border-color: #333;
+            color: #e0e0e0;
+        }
+
+        .dark .info-value.editable:hover {
+            border-color: #4caf50;
+            background: #1e3a1e;
+        }
+
+        .dark .stat-item {
+            background: linear-gradient(135deg, #2a2a3e 0%, #1e1e2e 100%);
+            border-color: #333;
+        }
+
+        .dark .stat-number {
+            color: #4caf50;
+        }
+
+        .dark .profile-dropdown {
+            background: #1e1e1e;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .dark .profile-dropdown::before {
+            border-bottom-color: #1e1e1e;
+        }
+
+        .dark .dropdown-item {
+            color: #e0e0e0;
+            border-bottom-color: #333;
+        }
+
+        .dark .dropdown-item:hover {
+            background: linear-gradient(135deg, rgba(76, 175, 80, 0.1) 0%, rgba(46, 125, 50, 0.1) 100%);
+            color: #4caf50;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .navbar {
+                padding: 15px 20px;
+            }
+
+            .nav-links {
+                gap: 16px;
+            }
+
+            .nav-links a {
+                font-size: 14px;
+            }
+
+            .logo {
+                font-size: 20px;
+            }
+
+            .profile-container {
+                margin: 20px auto;
+                padding: 0 15px;
+            }
+
+            .profile-header,
+            .profile-section {
+                padding: 25px 20px;
+            }
+
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navbar -->
+    <div class="navbar">
+        <div class="logo">🌱 AI Crop Recommendation</div>
+
+        <div class="nav-links">
+            <a href="/">Home</a>
+            <a href="/services.html">Services</a>
+            <a href="/about-us.html">About Us</a>
+        </div>
+
+        <div class="icons">
+            <button class="toggle-btn" onclick="toggleMode()">🌙 Dark</button>
+            <div class="account-wrapper">
+                <div class="account-icon">👤</div>
+                <div class="profile-dropdown">
+                    <a href="/profile.html" class="dropdown-item">
+                        <span class="dropdown-item-icon">👤</span>
+                        <span>Profile</span>
+                    </a>
+                    <a href="#" class="dropdown-item">
+                        <span class="dropdown-item-icon">⚙️</span>
+                        <span>Settings</span>
+                    </a>
+                    <a href="#" class="dropdown-item">
+                        <span class="dropdown-item-icon">❓</span>
+                        <span>Help</span>
+                    </a>
+                    <a href="/about-us.html" class="dropdown-item">
+                        <span class="dropdown-item-icon">ℹ️</span>
+                        <span>About Us</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Profile Container -->
+    <div class="profile-container">
+        <!-- Profile Header -->
+        <div class="profile-header">
+            <div class="profile-avatar">👨‍🌾</div>
+            <h1 id="farmerName">John Doe</h1>
+            <p>Active Farmer since 2020</p>
+        </div>
+
+        <!-- Personal Information -->
+        <div class="profile-section">
+            <h2>👤 Personal Information</h2>
+            <div class="info-grid">
+                <div class="info-item">
+                    <span class="info-label">Full Name</span>
+                    <div class="info-value editable" onclick="editField(this)">
+                        <span class="display-value">John Doe</span>
+                        <input type="text" value="John Doe" style="display: none;" onblur="saveField(this)">
+                    </div>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Email Address</span>
+                    <div class="info-value editable" onclick="editField(this)">
+                        <span class="display-value">john.doe@example.com</span>
+                        <input type="email" value="john.doe@example.com" style="display: none;" onblur="saveField(this)">
+                    </div>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Phone Number</span>
+                    <div class="info-value editable" onclick="editField(this)">
+                        <span class="display-value">+1 (555) 123-4567</span>
+                        <input type="tel" value="+1 (555) 123-4567" style="display: none;" onblur="saveField(this)">
+                    </div>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Date of Birth</span>
+                    <div class="info-value editable" onclick="editField(this)">
+                        <span class="display-value">January 15, 1985</span>
+                        <input type="date" value="1985-01-15" style="display: none;" onblur="saveField(this)">
+                    </div>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Gender</span>
+                    <div class="info-value editable" onclick="editField(this)">
+                        <span class="display-value">Male</span>
+                        <select style="display: none; width: 100%; border: none; background: transparent; font-size: 16px; font-weight: 500; color: #333; font-family: 'Inter', sans-serif; outline: none;" onblur="saveSelectField(this)">
+                            <option value="Male" selected>Male</option>
+                            <option value="Female">Female</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">National ID / Aadhaar</span>
+                    <div class="info-value editable" onclick="editField(this)">
+                        <span class="display-value">XXXX-XXXX-1234</span>
+                        <input type="text" value="XXXX-XXXX-1234" style="display: none;" onblur="saveField(this)">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Farm Information -->
+        <div class="profile-section">
+            <h2>🚜 Farm Information</h2>
+            <div class="info-grid">
+                <div class="info-item">
+                    <span class="info-label">Farm Name</span>
+                    <div class="info-value editable" onclick="editField(this)">
+                        <span class="display-value">Green Valley Farm</span>
+                        <input type="text" value="Green Valley Farm" style="display: none;" onblur="saveField(this)">
+                    </div>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Farm Address</span>
+                    <div class="info-value editable" onclick="editField(this)">
+                        <span class="display-value">123 Farm Road, Agricultural District, State 12345</span>
+                        <input type="text" value="123 Farm Road, Agricultural District, State 12345" style="display: none;" onblur="saveField(this)">
+                    </div>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Farm Size (Acres/Hectares)</span>
+                    <div class="info-value editable" onclick="editField(this)">
+                        <span class="display-value">50 Acres</span>
+                        <input type="text" value="50 Acres" style="display: none;" onblur="saveField(this)">
+                    </div>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Farm Type</span>
+                    <div class="info-value editable" onclick="editField(this)">
+                        <span class="display-value">Organic</span>
+                        <select style="display: none; width: 100%; border: none; background: transparent; font-size: 16px; font-weight: 500; color: #333; font-family: 'Inter', sans-serif; outline: none;" onblur="saveSelectField(this)">
+                            <option value="Organic" selected>Organic</option>
+                            <option value="Conventional">Conventional</option>
+                            <option value="Mixed">Mixed</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Primary Crops</span>
+                    <div class="info-value editable" onclick="editField(this)">
+                        <span class="display-value">Wheat, Rice, Corn</span>
+                        <input type="text" value="Wheat, Rice, Corn" style="display: none;" onblur="saveField(this)">
+                    </div>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Years of Experience</span>
+                    <div class="info-value editable" onclick="editField(this)">
+                        <span class="display-value">15 Years</span>
+                        <input type="text" value="15 Years" style="display: none;" onblur="saveField(this)">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Contact & Emergency -->
+        <div class="profile-section">
+            <h2>📞 Contact & Emergency</h2>
+            <div class="info-grid">
+                <div class="info-item">
+                    <span class="info-label">Alternate Phone</span>
+                    <div class="info-value editable" onclick="editField(this)">
+                        <span class="display-value">+1 (555) 987-6543</span>
+                        <input type="tel" value="+1 (555) 987-6543" style="display: none;" onblur="saveField(this)">
+                    </div>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Emergency Contact Name</span>
+                    <div class="info-value editable" onclick="editField(this)">
+                        <span class="display-value">Jane Doe</span>
+                        <input type="text" value="Jane Doe" style="display: none;" onblur="saveField(this)">
+                    </div>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Emergency Contact Phone</span>
+                    <div class="info-value editable" onclick="editField(this)">
+                        <span class="display-value">+1 (555) 111-2222</span>
+                        <input type="tel" value="+1 (555) 111-2222" style="display: none;" onblur="saveField(this)">
+                    </div>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Relationship</span>
+                    <div class="info-value editable" onclick="editField(this)">
+                        <span class="display-value">Spouse</span>
+                        <select style="display: none; width: 100%; border: none; background: transparent; font-size: 16px; font-weight: 500; color: #333; font-family: 'Inter', sans-serif; outline: none;" onblur="saveSelectField(this)">
+                            <option value="Spouse" selected>Spouse</option>
+                            <option value="Parent">Parent</option>
+                            <option value="Sibling">Sibling</option>
+                            <option value="Child">Child</option>
+                            <option value="Friend">Friend</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Account Statistics -->
+        <div class="profile-section">
+            <h2>📊 Account Statistics</h2>
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-number">42</div>
+                    <div class="stat-label">Crop Recommendations</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">18</div>
+                    <div class="stat-label">Soil Reports</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">35</div>
+                    <div class="stat-label">Weather Checks</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">12</div>
+                    <div class="stat-label">Disease Detections</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="profile-section" style="text-align: center;">
+            <button class="edit-btn" onclick="enableEditMode()">✏️ Edit Profile</button>
+            <button class="edit-btn save-btn" onclick="saveAllChanges()" style="display: none;">💾 Save Changes</button>
+            <button class="edit-btn cancel-btn" onclick="cancelEdit()" style="display: none;">❌ Cancel</button>
+        </div>
+    </div>
+
+<script>
+    function toggleMode() {
+        document.body.classList.toggle("dark");
+        const btn = document.querySelector('.toggle-btn');
+        if (document.body.classList.contains("dark")) {
+            btn.textContent = "☀️ Light";
+        } else {
+            btn.textContent = "🌙 Dark";
+        }
+    }
+
+    let editMode = false;
+    let originalValues = {};
+
+    function editField(element) {
+        if (!editMode) return;
+        
+        const displayValue = element.querySelector('.display-value');
+        const input = element.querySelector('input, select');
+        
+        if (displayValue && input) {
+            originalValues[element] = displayValue.textContent;
+            displayValue.style.display = 'none';
+            input.style.display = 'block';
+            input.focus();
+        }
+    }
+
+    function saveField(input) {
+        const container = input.parentElement;
+        const displayValue = container.querySelector('.display-value');
+        
+        if (displayValue) {
+            displayValue.textContent = input.value;
+            displayValue.style.display = 'block';
+            input.style.display = 'none';
+            
+            // Update farmer name if it's the name field
+            if (input.type === 'text' && input.value.includes(' ')) {
+                document.getElementById('farmerName').textContent = input.value;
+            }
+        }
+    }
+
+    function saveSelectField(select) {
+        const container = select.parentElement;
+        const displayValue = container.querySelector('.display-value');
+        
+        if (displayValue) {
+            displayValue.textContent = select.options[select.selectedIndex].text;
+            displayValue.style.display = 'block';
+            select.style.display = 'none';
+        }
+    }
+
+    function enableEditMode() {
+        editMode = true;
+        document.querySelectorAll('.info-value.editable').forEach(item => {
+            item.style.cursor = 'pointer';
+        });
+        document.querySelector('.edit-btn').style.display = 'none';
+        document.querySelector('.save-btn').style.display = 'inline-block';
+        document.querySelector('.cancel-btn').style.display = 'inline-block';
+    }
+
+    function saveAllChanges() {
+        editMode = false;
+        alert('Profile updated successfully!');
+        document.querySelector('.edit-btn').style.display = 'inline-block';
+        document.querySelector('.save-btn').style.display = 'none';
+        document.querySelector('.cancel-btn').style.display = 'none';
+    }
+
+    function cancelEdit() {
+        editMode = false;
+        document.querySelectorAll('.info-value.editable').forEach(item => {
+            const displayValue = item.querySelector('.display-value');
+            const input = item.querySelector('input, select');
+            if (displayValue && input) {
+                displayValue.style.display = 'block';
+                input.style.display = 'none';
+            }
+        });
+        document.querySelector('.edit-btn').style.display = 'inline-block';
+        document.querySelector('.save-btn').style.display = 'none';
+        document.querySelector('.cancel-btn').style.display = 'none';
+    }
+</script>
+
+</body>
+</html>
+
+
+

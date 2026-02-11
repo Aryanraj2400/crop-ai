@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About Us - AI Crop Recommendation</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+        }
+
+        /* Navbar */
+        .navbar {
+            width: 100%;
+            padding: 18px 50px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            transition: all 0.3s ease;
+        }
+
+        .logo {
+            font-size: 26px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #2e7d32 0%, #4caf50 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-family: 'Poppins', sans-serif;
+            letter-spacing: -0.5px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 32px;
+            align-items: center;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #333;
+            font-size: 16px;
+            font-weight: 500;
+            position: relative;
+            transition: color 0.3s ease;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(135deg, #2e7d32 0%, #4caf50 100%);
+            transition: width 0.3s ease;
+        }
+
+        .nav-links a:hover {
+            color: #2e7d32;
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        .icons {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        /* Dark/Light toggle button */
+        .toggle-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 10px 18px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 13px;
+            color: white;
+            font-weight: 500;
+            border: none;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .toggle-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        /* Account icon with dropdown */
+        .account-wrapper {
+            position: relative;
+        }
+
+        .account-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 18px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .account-icon:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        /* Dropdown menu */
+        .profile-dropdown {
+            position: absolute;
+            top: calc(100% + 10px);
+            right: 0;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+            min-width: 200px;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-10px);
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 1000;
+            overflow: hidden;
+        }
+
+        .account-wrapper:hover .profile-dropdown {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .profile-dropdown::before {
+            content: '';
+            position: absolute;
+            top: -8px;
+            right: 20px;
+            width: 0;
+            height: 0;
+            border-left: 8px solid transparent;
+            border-right: 8px solid transparent;
+            border-bottom: 8px solid white;
+        }
+
+        .dropdown-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 20px;
+            color: #333;
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .dropdown-item:last-child {
+            border-bottom: none;
+        }
+
+        .dropdown-item:hover {
+            background: linear-gradient(135deg, rgba(46, 125, 50, 0.05) 0%, rgba(76, 175, 80, 0.05) 100%);
+            color: #2e7d32;
+            padding-left: 24px;
+        }
+
+        .dropdown-item-icon {
+            font-size: 18px;
+            width: 24px;
+            text-align: center;
+        }
+
+        /* Page Header */
+        .page-header {
+            text-align: center;
+            padding: 100px 20px 80px;
+            background: linear-gradient(135deg, rgba(46, 125, 50, 0.1) 0%, rgba(76, 175, 80, 0.1) 100%);
+        }
+
+        .page-header h1 {
+            font-size: clamp(36px, 5vw, 56px);
+            font-weight: 800;
+            background: linear-gradient(135deg, #2e7d32 0%, #4caf50 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-family: 'Poppins', sans-serif;
+            margin-bottom: 20px;
+            letter-spacing: -1px;
+        }
+
+        .page-header p {
+            font-size: 20px;
+            color: #666;
+            max-width: 700px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        /* Content Sections */
+        .content-section {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 60px 50px;
+        }
+
+        .section-card {
+            background: white;
+            padding: 50px;
+            border-radius: 20px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+            margin-bottom: 40px;
+            transition: all 0.3s ease;
+        }
+
+        .section-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.12);
+        }
+
+        .section-card h2 {
+            font-size: 32px;
+            font-weight: 700;
+            color: #2e7d32;
+            margin-bottom: 20px;
+            font-family: 'Poppins', sans-serif;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .section-card p {
+            font-size: 16px;
+            color: #555;
+            line-height: 1.8;
+            margin-bottom: 15px;
+        }
+
+        .section-card ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .section-card ul li {
+            font-size: 16px;
+            color: #555;
+            line-height: 1.8;
+            margin-bottom: 12px;
+            padding-left: 30px;
+            position: relative;
+        }
+
+        .section-card ul li::before {
+            content: '✓';
+            position: absolute;
+            left: 0;
+            color: #2e7d32;
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        .team-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+            margin-top: 30px;
+        }
+
+        .team-member {
+            background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+        }
+
+        .team-member:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+        }
+
+        .team-member-icon {
+            font-size: 64px;
+            margin-bottom: 15px;
+        }
+
+        .team-member h3 {
+            font-size: 20px;
+            font-weight: 600;
+            color: #2e7d32;
+            margin-bottom: 8px;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .team-member p {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 25px;
+            margin-top: 30px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #2e7d32 0%, #4caf50 100%);
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            color: white;
+            box-shadow: 0 4px 15px rgba(46, 125, 50, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(46, 125, 50, 0.4);
+        }
+
+        .stat-number {
+            font-size: 48px;
+            font-weight: 800;
+            font-family: 'Poppins', sans-serif;
+            margin-bottom: 10px;
+        }
+
+        .stat-label {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+
+        /* Dark Mode */
+        .dark {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: white;
+        }
+
+        .dark .navbar {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            backdrop-filter: none;
+        }
+
+        .dark .nav-links a {
+            color: #e0e0e0;
+        }
+
+        .dark .nav-links a:hover {
+            color: #4caf50;
+        }
+
+        .dark .section-card {
+            background: #1e1e1e;
+            color: #e0e0e0;
+        }
+
+        .dark .section-card h2 {
+            color: #4caf50;
+        }
+
+        .dark .section-card p,
+        .dark .section-card ul li {
+            color: #ccc;
+        }
+
+        .dark .team-member {
+            background: linear-gradient(135deg, #2a2a3e 0%, #1e1e2e 100%);
+        }
+
+        .dark .profile-dropdown {
+            background: #1e1e1e;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .dark .profile-dropdown::before {
+            border-bottom-color: #1e1e1e;
+        }
+
+        .dark .dropdown-item {
+            color: #e0e0e0;
+            border-bottom-color: #333;
+        }
+
+        .dark .dropdown-item:hover {
+            background: linear-gradient(135deg, rgba(76, 175, 80, 0.1) 0%, rgba(46, 125, 50, 0.1) 100%);
+            color: #4caf50;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .navbar {
+                padding: 15px 20px;
+            }
+
+            .nav-links {
+                gap: 16px;
+            }
+
+            .nav-links a {
+                font-size: 14px;
+            }
+
+            .logo {
+                font-size: 20px;
+            }
+
+            .content-section {
+                padding: 40px 20px;
+            }
+
+            .section-card {
+                padding: 30px 20px;
+            }
+
+            .section-card h2 {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navbar -->
+    <div class="navbar">
+        <div class="logo">🌱 AI Crop Recommendation</div>
+
+        <div class="nav-links">
+            <a href="/">Home</a>
+            <a href="/services.html">Services</a>
+            <a href="/about-us.html">About Us</a>
+        </div>
+
+        <div class="icons">
+            <button class="toggle-btn" onclick="toggleMode()">🌙 Dark</button>
+            <div class="account-wrapper">
+                <div class="account-icon">👤</div>
+                <div class="profile-dropdown">
+                    <a href="/profile.html" class="dropdown-item">
+                        <span class="dropdown-item-icon">👤</span>
+                        <span>Profile</span>
+                    </a>
+                    <a href="#" class="dropdown-item">
+                        <span class="dropdown-item-icon">⚙️</span>
+                        <span>Settings</span>
+                    </a>
+                    <a href="#" class="dropdown-item">
+                        <span class="dropdown-item-icon">❓</span>
+                        <span>Help</span>
+                    </a>
+                    <a href="/about-us.html" class="dropdown-item">
+                        <span class="dropdown-item-icon">ℹ️</span>
+                        <span>About Us</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Page Header -->
+    <div class="page-header">
+        <h1>About Us</h1>
+        <p>Empowering farmers with AI-driven agricultural solutions for sustainable and profitable farming</p>
+    </div>
+
+    <!-- Content Sections -->
+    <div class="content-section">
+        <!-- Mission Section -->
+        <div class="section-card">
+            <h2>🎯 Our Mission</h2>
+            <p>At AI Crop Recommendation, we are dedicated to revolutionizing agriculture through cutting-edge artificial intelligence technology. Our mission is to empower farmers with data-driven insights that help them make informed decisions about crop selection, soil management, and farming practices.</p>
+            <p>We believe that every farmer deserves access to advanced agricultural intelligence, regardless of their location or farm size. By combining AI, machine learning, and agricultural expertise, we provide personalized recommendations that maximize yield, reduce costs, and promote sustainable farming.</p>
+        </div>
+
+        <!-- What We Do Section -->
+        <div class="section-card">
+            <h2>🌾 What We Do</h2>
+            <p>Our platform offers comprehensive AI-powered solutions for modern farming:</p>
+            <ul>
+                <li><strong>Crop Recommendation:</strong> Get personalized crop suggestions based on soil analysis, weather patterns, and regional data</li>
+                <li><strong>Soil Analysis:</strong> Upload soil reports and receive detailed insights and recommendations</li>
+                <li><strong>Fertilizer Guidance:</strong> AI-powered suggestions for optimal fertilizer usage</li>
+                <li><strong>Weather Forecasting:</strong> Real-time weather data and predictions for better planning</li>
+                <li><strong>Pest & Disease Detection:</strong> Identify plant diseases and pests through image analysis</li>
+                <li><strong>Yield Prediction:</strong> Forecast crop yields using historical data and AI models</li>
+            </ul>
+        </div>
+
+        <!-- Stats Section -->
+        <div class="section-card">
+            <h2>📊 Our Impact</h2>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-number">10K+</div>
+                    <div class="stat-label">Active Farmers</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">50K+</div>
+                    <div class="stat-label">Crop Recommendations</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">95%</div>
+                    <div class="stat-label">Accuracy Rate</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">30%</div>
+                    <div class="stat-label">Yield Increase</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Team Section -->
+        <div class="section-card">
+            <h2>👥 Our Team</h2>
+            <p>We are a passionate team of agricultural experts, data scientists, and AI engineers working together to transform farming.</p>
+            <div class="team-grid">
+                <div class="team-member">
+                    <div class="team-member-icon">👨‍💼</div>
+                    <h3>Agricultural Experts</h3>
+                    <p>Years of field experience</p>
+                </div>
+                <div class="team-member">
+                    <div class="team-member-icon">👨‍💻</div>
+                    <h3>AI Engineers</h3>
+                    <p>Cutting-edge technology</p>
+                </div>
+                <div class="team-member">
+                    <div class="team-member-icon">📊</div>
+                    <h3>Data Scientists</h3>
+                    <p>Advanced analytics</p>
+                </div>
+                <div class="team-member">
+                    <div class="team-member-icon">🌱</div>
+                    <h3>Farm Advisors</h3>
+                    <p>Personalized support</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Values Section -->
+        <div class="section-card">
+            <h2>💚 Our Values</h2>
+            <ul>
+                <li><strong>Sustainability:</strong> Promoting eco-friendly farming practices that protect our environment</li>
+                <li><strong>Innovation:</strong> Continuously improving our AI models and technology</li>
+                <li><strong>Accessibility:</strong> Making advanced agricultural tools available to all farmers</li>
+                <li><strong>Accuracy:</strong> Providing reliable, data-driven recommendations</li>
+                <li><strong>Support:</strong> Offering comprehensive assistance to our farming community</li>
+            </ul>
+        </div>
+
+        <!-- Contact Section -->
+        <div class="section-card">
+            <h2>📞 Get In Touch</h2>
+            <p>Have questions or need support? We're here to help!</p>
+            <p><strong>Email:</strong> support@aicroprecommendation.com</p>
+            <p><strong>Phone:</strong> +1 (555) 123-4567</p>
+            <p><strong>Address:</strong> 123 Farm Tech Avenue, Agricultural District, Country</p>
+        </div>
+    </div>
+
+<script>
+    function toggleMode() {
+        document.body.classList.toggle("dark");
+        const btn = document.querySelector('.toggle-btn');
+        if (document.body.classList.contains("dark")) {
+            btn.textContent = "☀️ Light";
+        } else {
+            btn.textContent = "🌙 Dark";
+        }
+    }
+</script>
+
+</body>
+</html>
+
+
+

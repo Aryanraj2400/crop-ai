@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weather Insight V2 - AI Crop Recommendation</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #2e7d32 100%);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        /* Navbar */
+        .navbar {
+            width: 100%;
+            padding: 18px 50px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            border-radius: 15px;
+            margin-bottom: 30px;
+            max-width: 1400px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .logo {
+            font-size: 26px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #2e7d32 0%, #4caf50 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-family: 'Poppins', sans-serif;
+            letter-spacing: -0.5px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 32px;
+            align-items: center;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #333;
+            font-size: 16px;
+            font-weight: 500;
+            position: relative;
+            transition: color 0.3s ease;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(135deg, #2e7d32 0%, #4caf50 100%);
+            transition: width 0.3s ease;
+        }
+
+        .nav-links a:hover {
+            color: #2e7d32;
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        .icons {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        /* Dark/Light toggle button */
+        .toggle-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 10px 18px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 13px;
+            color: white;
+            font-weight: 500;
+            border: none;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .toggle-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        /* Account icon with dropdown */
+        .account-wrapper {
+            position: relative;
+        }
+
+        .account-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 18px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .account-icon:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        /* Dropdown menu */
+        .profile-dropdown {
+            position: absolute;
+            top: calc(100% + 10px);
+            right: 0;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+            min-width: 200px;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-10px);
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 1000;
+            overflow: hidden;
+        }
+
+        .account-wrapper:hover .profile-dropdown {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .profile-dropdown::before {
+            content: '';
+            position: absolute;
+            top: -8px;
+            right: 20px;
+            width: 0;
+            height: 0;
+            border-left: 8px solid transparent;
+            border-right: 8px solid transparent;
+            border-bottom: 8px solid white;
+        }
+
+        .dropdown-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 20px;
+            color: #333;
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .dropdown-item:last-child {
+            border-bottom: none;
+        }
+
+        .dropdown-item:hover {
+            background: linear-gradient(135deg, rgba(46, 125, 50, 0.05) 0%, rgba(76, 175, 80, 0.05) 100%);
+            color: #2e7d32;
+            padding-left: 24px;
+        }
+
+        .dropdown-item-icon {
+            font-size: 18px;
+            width: 24px;
+            text-align: center;
+        }
+
+        /* Dark Mode */
+        .dark {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+        }
+
+        .dark .navbar {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            backdrop-filter: none;
+        }
+
+        .dark .nav-links a {
+            color: #e0e0e0;
+        }
+
+        .dark .nav-links a:hover {
+            color: #4caf50;
+        }
+
+        .dark .profile-dropdown {
+            background: #1e1e1e;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .dark .profile-dropdown::before {
+            border-bottom-color: #1e1e1e;
+        }
+
+        .dark .dropdown-item {
+            color: #e0e0e0;
+            border-bottom-color: #333;
+        }
+
+        .dark .dropdown-item:hover {
+            background: linear-gradient(135deg, rgba(76, 175, 80, 0.1) 0%, rgba(46, 125, 50, 0.1) 100%);
+            color: #4caf50;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 40px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: slideIn 0.6s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 36px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #2e7d32 0%, #4caf50 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-family: 'Poppins', sans-serif;
+            margin-bottom: 30px;
+        }
+
+        .input-group {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 20px;
+            z-index: 1;
+        }
+
+        input {
+            width: 100%;
+            padding: 16px 16px 16px 50px;
+            border-radius: 12px;
+            border: 2px solid #e0e0e0;
+            font-size: 16px;
+            font-family: 'Inter', sans-serif;
+            transition: all 0.3s ease;
+            background: #f8f9fa;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #2e7d32;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(46, 125, 50, 0.1);
+        }
+
+        input::placeholder {
+            color: #aaa;
+        }
+
+        button {
+            width: 100%;
+            padding: 16px;
+            margin-top: 10px;
+            background: linear-gradient(135deg, #2e7d32 0%, #4caf50 100%);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            cursor: pointer;
+            font-size: 18px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(46, 125, 50, 0.3);
+            font-family: 'Inter', sans-serif;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(46, 125, 50, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .loader {
+            display: none;
+            margin-top: 20px;
+            text-align: center;
+            color: #2e7d32;
+            font-weight: 600;
+            font-size: 16px;
+        }
+
+        .loader.active {
+            display: block;
+        }
+
+        .loader::after {
+            content: '...';
+            animation: dots 1.5s steps(4, end) infinite;
+        }
+
+        @keyframes dots {
+            0%, 20% { content: '.'; }
+            40% { content: '..'; }
+            60%, 100% { content: '...'; }
+        }
+
+        .result-box {
+            margin-top: 30px;
+            background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-box.active {
+            display: block;
+        }
+
+        .result-box h2 {
+            font-size: 24px;
+            color: #2e7d32;
+            margin-bottom: 20px;
+            font-weight: 700;
+            font-family: 'Poppins', sans-serif;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .result-box h3 {
+            font-size: 18px;
+            color: #333;
+            margin-top: 24px;
+            margin-bottom: 12px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .result-box p {
+            color: #555;
+            font-size: 15px;
+            line-height: 1.6;
+            margin-bottom: 12px;
+        }
+
+        .result-box strong {
+            color: #333;
+            font-weight: 600;
+        }
+
+        .weather-item {
+            background: white;
+            padding: 16px;
+            border-radius: 12px;
+            margin-bottom: 12px;
+            border-left: 4px solid #2e7d32;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .forecast-item {
+            background: white;
+            padding: 14px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 3px solid #4caf50;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .forecast-date {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .forecast-rain {
+            color: #2e7d32;
+            font-weight: 600;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            color: #666;
+            text-decoration: none;
+            font-size: 14px;
+            margin-bottom: 20px;
+            transition: color 0.3s ease;
+        }
+
+        .back-link:hover {
+            color: #2e7d32;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container {
+                padding: 30px 20px;
+            }
+
+            .navbar {
+                padding: 15px 20px;
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .nav-links {
+                display: flex;
+                gap: 15px;
+            }
+
+            .nav-links a {
+                margin-left: 0;
+                font-size: 14px;
+            }
+
+            h1 {
+                font-size: 28px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navbar -->
+    <div class="navbar">
+        <div class="logo">🌱 AI Crop Recommendation</div>
+
+        <div class="nav-links">
+            <a href="homepage.html">Home</a>
+            <a href="services.html">Services</a>
+            <a href="about-us.html">About Us</a>
+        </div>
+
+        <div class="icons">
+            <button class="toggle-btn" onclick="toggleMode()">🌙 Dark</button>
+            <div class="account-wrapper">
+                <div class="account-icon">👤</div>
+                <div class="profile-dropdown">
+                    <a href="profile.html" class="dropdown-item">
+                        <span class="dropdown-item-icon">👤</span>
+                        <span>Profile</span>
+                    </a>
+                    <a href="#" class="dropdown-item">
+                        <span class="dropdown-item-icon">⚙️</span>
+                        <span>Settings</span>
+                    </a>
+                    <a href="#" class="dropdown-item">
+                        <span class="dropdown-item-icon">❓</span>
+                        <span>Help</span>
+                    </a>
+                    <a href="about-us.html" class="dropdown-item">
+                        <span class="dropdown-item-icon">ℹ️</span>
+                        <span>About Us</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<div class="container">
+
+        <a href="services.html" class="back-link">← Back to Services</a>
+        <h1>🌤️ Weather Insight V2</h1>
+
+        <div class="input-group">
+            <span class="input-icon">📍</span>
+            <input type="text" id="location" placeholder="Enter your city or village name">
+        </div>
+
+        <button onclick="getWeather()" id="weatherBtn">Get Weather Insight</button>
+
+        <div class="loader" id="loader">Fetching live weather data</div>
+
+        <div id="result" class="result-box"></div>
+
+</div>
+
+<script>
+
+// ⚠ Insert your API keys here:
+// Get your free API key from: https://openweathermap.org/api
+const OPENWEATHER_API = "e8e6bdd67dc9bc5078e939d37ceaaf68";  
+// Get your free API key from: https://api.nasa.gov/
+const NASA_API = "yHSN6VqtqX8ZhyAE6Ny5d6uG3AIgzM5YeiWl4NB3";  
+
+async function getWeather() {
+    const location = document.getElementById("location").value.trim();
+    if (!location) {
+        alert("Please enter a location!");
+        return;
+    }
+
+    // Check if API keys are configured
+    if (OPENWEATHER_API === "e8e6bdd67dc9bc5078e939d37ceaaf68" || !OPENWEATHER_API) {
+        document.getElementById("result").classList.add("active");
+        document.getElementById("result").innerHTML = `
+            <div style="text-align: center; padding: 20px;">
+                <h2 style="color: #e74c3c; margin-bottom: 15px;">⚠️ API Key Not Configured</h2>
+                <p style="color: #555; margin-bottom: 20px;">To use the Weather Insight feature, you need to configure your API keys.</p>
+                <div style="background: #f8f9fa; padding: 20px; border-radius: 10px; text-align: left; margin-bottom: 15px;">
+                    <p style="font-weight: 600; color: #2e7d32; margin-bottom: 10px;">📝 Steps to configure:</p>
+                    <ol style="color: #555; line-height: 1.8; padding-left: 20px;">
+                        <li>Get a free API key from <a href="https://openweathermap.org/api" target="_blank" style="color: #2e7d32; text-decoration: none; font-weight: 600;">OpenWeatherMap</a></li>
+                        <li>Open the weather-insight.html file in a code editor</li>
+                        <li>Find the line: <code style="background: #e0e0e0; padding: 2px 6px; border-radius: 4px;">const OPENWEATHER_API = "YOUR_OPENWEATHER_API_KEY";</code></li>
+                        <li>Replace "YOUR_OPENWEATHER_API_KEY" with your actual API key</li>
+                        <li>Save the file and refresh this page</li>
+                    </ol>
+                </div>
+                <p style="color: #666; font-size: 14px;">Note: OpenWeatherMap offers a free tier with 1,000 calls per day.</p>
+            </div>
+        `;
+        document.getElementById("loader").classList.remove("active");
+        document.getElementById("weatherBtn").disabled = false;
+        document.getElementById("weatherBtn").textContent = "Get Weather Insight";
+        return;
+    }
+
+    const loader = document.getElementById("loader");
+    const result = document.getElementById("result");
+    const btn = document.getElementById("weatherBtn");
+
+    loader.classList.add("active");
+    result.classList.remove("active");
+    btn.disabled = true;
+    btn.textContent = "Loading...";
+
+    try {
+        // 1️⃣ --- Get Weather + Rainfall + Forecast from OpenWeather API ---
+        const weatherURL = 
+        `https://api.openweathermap.org/data/2.5/weather?q=${location}&appid=${OPENWEATHER_API}&units=metric`;
+
+        const forecastURL =
+        `https://api.openweathermap.org/data/2.5/forecast?q=${location}&appid=${OPENWEATHER_API}&units=metric`;
+
+        const weatherResponse = await fetch(weatherURL);
+        const weatherData = await weatherResponse.json();
+        
+        // Check for API errors
+        if (weatherData.cod && weatherData.cod !== 200) {
+            throw new Error(weatherData.message || "Weather API error");
+        }
+        
+        const forecastResponse = await fetch(forecastURL);
+        const forecastData = await forecastResponse.json();
+        
+        if (forecastData.cod && forecastData.cod !== "200") {
+            throw new Error(forecastData.message || "Forecast API error");
+        }
+
+        // 2️⃣ --- Get Soil Moisture from NASA API ---
+        // NASA uses latitude + longitude from OpenWeather response
+        const lat = weatherData.coord.lat;
+        const lon = weatherData.coord.lon;
+
+        const nasaURL = 
+        `https://api.nasa.gov/planetary/earth/assets?lon=${lon}&lat=${lat}&dim=0.1&api_key=${NASA_API}`;
+
+        let nasaData = null;
+        try {
+            nasaData = await fetch(nasaURL).then(res => res.json());
+        } catch (e) {
+            console.log("NASA API error:", e);
+        }
+
+        // Extracting forecast (next 5 days)
+        const rainPrediction = forecastData.list.slice(0, 5).map(item => {
+            return {
+                date: new Date(item.dt_txt).toLocaleString('en-US', { 
+                    weekday: 'short', 
+                    month: 'short', 
+                    day: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                }),
+                rain: item.rain ? (item.rain["3h"] + " mm") : "0 mm"
+            }
+        });
+
+        // Determine monsoon forecast
+        const humidity = weatherData.main.humidity;
+        const hasRain = weatherData.weather[0].main.includes("Rain");
+        const monsoonForecast = humidity > 70 || hasRain 
+            ? "High chance of rain / monsoon activity" 
+            : "Low chance of significant monsoon activity";
+
+        // Display Result
+        result.innerHTML = `
+            <h2>📍 Weather Report for ${weatherData.name}</h2>
+
+            <div class="weather-item">
+                <p><strong>🌡️ Temperature:</strong> ${weatherData.main.temp}°C</p>
+                <p><strong>💧 Humidity:</strong> ${weatherData.main.humidity}%</p>
+                <p><strong>☁️ Weather:</strong> ${weatherData.weather[0].description.charAt(0).toUpperCase() + weatherData.weather[0].description.slice(1)}</p>
+                <p><strong>💨 Wind Speed:</strong> ${weatherData.wind.speed} m/s</p>
+                <p><strong>🌡️ Feels Like:</strong> ${weatherData.main.feels_like}°C</p>
+                <p><strong>📊 Pressure:</strong> ${weatherData.main.pressure} hPa</p>
+            </div>
+
+            <h3>🌧️ Rainfall Prediction (Next 5 readings)</h3>
+            ${rainPrediction.map(r => `
+                <div class="forecast-item">
+                    <span class="forecast-date">${r.date}</span>
+                    <span class="forecast-rain">${r.rain}</span>
+                </div>
+            `).join("")}
+
+            <h3>🌧️ Monsoon Forecast</h3>
+            <div class="weather-item">
+            <p>Based on humidity + pressure + rain probability:</p>
+                <p><strong>${monsoonForecast}</strong></p>
+            </div>
+
+            <h3>🌱 Soil Moisture</h3>
+            <div class="weather-item">
+            <p><strong>NASA Observation:</strong></p>
+                <p>${nasaData && nasaData.url ? "Soil moisture image available (NASA satellite)" : "Live soil moisture data not available for this coordinate."}</p>
+                ${nasaData && nasaData.url ? `<img src="${nasaData.url}" alt="NASA Soil Moisture" style="width: 100%; border-radius: 10px; margin-top: 10px;">` : ""}
+            </div>
+        `;
+
+        result.classList.add("active");
+
+    } catch (err) {
+        result.classList.add("active");
+        let errorMessage = "Unable to fetch weather data.";
+        
+        if (err.message && err.message.includes("401")) {
+            errorMessage = "Invalid API key. Please check your OpenWeatherMap API key.";
+        } else if (err.message && err.message.includes("404")) {
+            errorMessage = "Location not found. Please check the spelling and try again.";
+        } else if (err.message) {
+            errorMessage = err.message;
+        }
+        
+        result.innerHTML = `
+            <div style="text-align: center; padding: 20px;">
+                <h2 style="color: #e74c3c; margin-bottom: 15px;">⚠️ Error</h2>
+                <p style="color: #555; margin-bottom: 20px;">${errorMessage}</p>
+                <div style="background: #f8f9fa; padding: 15px; border-radius: 10px; text-align: left;">
+                    <p style="font-weight: 600; color: #2e7d32; margin-bottom: 10px;">💡 Troubleshooting:</p>
+                    <ul style="color: #555; line-height: 1.8; padding-left: 20px;">
+                        <li>Verify your API key is correct</li>
+                        <li>Check your internet connection</li>
+                        <li>Ensure the location name is spelled correctly</li>
+                        <li>Try using city name with country code (e.g., "London, UK")</li>
+                    </ul>
+                </div>
+            </div>
+        `;
+        console.error("Error:", err);
+    } finally {
+        loader.classList.remove("active");
+        btn.disabled = false;
+        btn.textContent = "Get Weather Insight";
+    }
+}
+
+// Allow Enter key to submit
+document.getElementById("location").addEventListener("keypress", function(e) {
+    if (e.key === "Enter") {
+        getWeather();
+    }
+});
+
+function toggleMode() {
+    document.body.classList.toggle("dark");
+    const btn = document.querySelector('.toggle-btn');
+    if (document.body.classList.contains("dark")) {
+        btn.textContent = "☀️ Light";
+    } else {
+        btn.textContent = "🌙 Dark";
+    }
+}
+
+</script>
+
+</body>
+</html>

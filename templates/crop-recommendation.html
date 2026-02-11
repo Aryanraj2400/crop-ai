@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crop Recommendation - AI Crop Recommendation</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="anonymous">
+
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%); min-height: 100vh; padding: 20px; }
+        .navbar { width: 100%; padding: 18px 50px; background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); display: flex; align-items: center; justify-content: space-between; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08); border-radius: 15px; margin-bottom: 30px; max-width: 1400px; margin-left: auto; margin-right: auto; }
+        .logo { font-size: 26px; font-weight: 700; background: linear-gradient(135deg, #2e7d32 0%, #4caf50 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; font-family: 'Poppins', sans-serif; }
+        .nav-links { display: flex; gap: 32px; align-items: center; }
+        .nav-links a { text-decoration: none; color: #333; font-size: 16px; font-weight: 500; transition: color 0.3s ease; }
+        .nav-links a:hover { color: #2e7d32; }
+        .icons { display: flex; align-items: center; gap: 16px; }
+        .toggle-btn { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 10px 18px; border-radius: 25px; cursor: pointer; font-size: 13px; color: white; font-weight: 500; border: none; transition: all 0.3s ease; }
+        .toggle-btn:hover { transform: translateY(-2px); }
+        .account-wrapper { position: relative; }
+        .account-icon { width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 18px; }
+        .profile-dropdown { position: absolute; top: calc(100% + 10px); right: 0; background: white; border-radius: 12px; box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15); min-width: 200px; opacity: 0; visibility: hidden; transform: translateY(-10px); transition: all 0.3s ease; z-index: 1000; overflow: hidden; }
+        .account-wrapper:hover .profile-dropdown { opacity: 1; visibility: visible; transform: translateY(0); }
+        .dropdown-item { display: flex; align-items: center; gap: 12px; padding: 14px 20px; color: #333; text-decoration: none; font-size: 15px; border-bottom: 1px solid #f0f0f0; }
+        .dropdown-item:hover { background: rgba(46, 125, 50, 0.05); color: #2e7d32; }
+        .container { max-width: 900px; margin: 0 auto; padding: 40px; background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(20px); border-radius: 24px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3); }
+        .back-link { display: inline-block; color: #666; text-decoration: none; font-size: 14px; margin-bottom: 20px; }
+        .back-link:hover { color: #2e7d32; }
+        h1 { text-align: center; font-size: 32px; font-weight: 800; background: linear-gradient(135deg, #2e7d32 0%, #4caf50 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; font-family: 'Poppins', sans-serif; margin-bottom: 10px; }
+        .subtitle { text-align: center; color: #666; margin-bottom: 30px; }
+        .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 20px; margin-bottom: 24px; }
+        .input-group label { display: block; font-size: 13px; font-weight: 600; color: #555; margin-bottom: 8px; }
+        .input-group select, .input-group input { width: 100%; padding: 14px; border-radius: 12px; border: 2px solid #e0e0e0; font-size: 15px; font-family: 'Inter', sans-serif; background: #f8f9fa; transition: all 0.3s ease; }
+        .input-group select:focus, .input-group input:focus { outline: none; border-color: #2e7d32; background: white; }
+        .submit-btn { width: 100%; padding: 16px; background: linear-gradient(135deg, #2e7d32 0%, #4caf50 100%); border: none; border-radius: 12px; color: white; font-size: 18px; font-weight: 600; cursor: pointer; transition: all 0.3s ease; }
+        .submit-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(46, 125, 50, 0.4); }
+        .result-box { margin-top: 35px; display: none; }
+        .result-box.active { display: block; }
+        .result-box h2 { font-size: 22px; color: #2e7d32; margin-bottom: 16px; font-family: 'Poppins', sans-serif; padding-bottom: 8px; border-bottom: 2px solid #e0e0e0; }
+        .factor-list { list-style: none; padding: 0; margin: 16px 0; }
+        .factor-list li { padding: 10px 16px; background: #f8f9fa; border-radius: 8px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+        .factor-list li span:last-child { font-weight: 600; color: #2e7d32; }
+        .recommendation-box { background: #f8f9fa; border-radius: 12px; padding: 20px; margin-top: 20px; border-left: 4px solid #2e7d32; }
+        .recommendation-box h3 { font-size: 16px; color: #2e7d32; margin-bottom: 12px; }
+        .recommendation-box ul { padding-left: 20px; color: #444; line-height: 1.8; }
+        .crop-rec-list { margin-top: 1rem; }
+        .crop-rec-item { background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 1rem 1.25rem; margin-bottom: 0.75rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem; }
+        .crop-rec-item .crop-name { font-weight: 600; color: #111; font-size: 1rem; }
+        .crop-rec-item .crop-pct { font-weight: 700; color: #2e7d32; font-size: 1.1rem; min-width: 3.5rem; text-align: right; }
+        .crop-rec-item .crop-yield { font-size: 0.875rem; color: #555; }
+        .crop-rec-bar-wrap { width: 100%; height: 8px; background: #e5e7eb; border-radius: 4px; overflow: hidden; margin-top: 0.5rem; }
+        .crop-rec-bar { height: 100%; background: linear-gradient(90deg, #2e7d32, #4caf50); border-radius: 4px; transition: width 0.4s ease; }
+        .result-box .section-title { font-size: 1.1rem; color: #2e7d32; margin: 1.5rem 0 0.75rem; font-weight: 600; }
+        .dark .crop-rec-item { background: #1f2937; border-color: #374151; }
+        .dark .crop-rec-item .crop-name { color: #f3f4f6; }
+        .dark .crop-rec-item .crop-yield { color: #9ca3af; }
+        .dark .crop-rec-bar-wrap { background: #374151; }
+        .dark body { background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); }
+        .dark .navbar { background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); }
+        .dark .nav-links a { color: #e0e0e0; }
+        .dark .nav-links a:hover { color: #4caf50; }
+        .dark .container { background: rgba(30, 30, 46, 0.95); color: #e0e0e0; }
+        .dark .factor-list li { background: #2a2a3e; color: #e0e0e0; }
+        .dark .factor-list li span:last-child { color: #4caf50; }
+        .dark .recommendation-box { background: #2a2a3e; }
+        .dark .recommendation-box ul { color: #ccc; }
+        .dark .profile-dropdown { background: #1e1e1e; }
+        .dark .dropdown-item { color: #e0e0e0; border-bottom-color: #333; }
+        .dark .dropdown-item:hover { color: #4caf50; }
+        .location-row { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
+        .location-row .input-group { flex: 1; min-width: 200px; }
+        .map-btn { padding: 14px 20px; border-radius: 12px; border: 2px solid #2e7d32; background: #fff; color: #2e7d32; font-size: 15px; font-weight: 600; cursor: pointer; transition: all 0.3s ease; white-space: nowrap; }
+        .map-btn:hover { background: #2e7d32; color: white; }
+        .map-coords { font-size: 12px; color: #666; margin-top: 6px; }
+        .map-modal { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 9999; align-items: center; justify-content: center; padding: 20px; }
+        .map-modal.active { display: flex; }
+        .map-modal-content { background: white; border-radius: 16px; max-width: 700px; width: 100%; max-height: 90vh; overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,0.3); }
+        .map-modal-header { padding: 16px 20px; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; align-items: center; }
+        .map-modal-header h3 { font-size: 18px; color: #2e7d32; }
+        .map-modal-close { background: none; border: none; font-size: 24px; cursor: pointer; color: #666; padding: 0 8px; }
+        .map-modal-close:hover { color: #333; }
+        #mapContainer { height: 400px; width: 100%; }
+        .map-modal-footer { padding: 16px 20px; border-top: 1px solid #eee; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+        .map-modal-footer .coords-display { font-size: 13px; color: #666; }
+        .btn-use-location { padding: 12px 24px; background: #2e7d32; color: white; border: none; border-radius: 10px; font-weight: 600; cursor: pointer; }
+        .btn-use-location:hover { background: #256628; }
+        .btn-use-location:disabled { opacity: 0.5; cursor: not-allowed; }
+        @media (max-width: 768px) { .navbar { padding: 15px 20px; flex-wrap: wrap; } .form-grid { grid-template-columns: 1fr; } .location-row { flex-direction: column; align-items: stretch; } }
+    </style>
+</head>
+<body>
+
+    <div class="navbar">
+        <div class="logo">🌱 AI Crop Recommendation</div>
+        <div class="nav-links">
+            <a href="/">Home</a>
+            <a href="/services.html">Services</a>
+            <a href="/about-us.html">About Us</a>
+        </div>
+        <div class="icons">
+            <button class="toggle-btn" onclick="toggleMode()">🌙 Dark</button>
+            <div class="account-wrapper">
+                <div class="account-icon">👤</div>
+                <div class="profile-dropdown">
+                    <a href="/profile.html" class="dropdown-item">👤 Profile</a>
+                    <a href="#" class="dropdown-item">⚙️ Settings</a>
+                    <a href="#" class="dropdown-item">❓ Help</a>
+                    <a href="/about-us.html" class="dropdown-item">ℹ️ About Us</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <a href="/services.html" class="back-link">← Back to Services</a>
+        <h1>🌾 Crop Recommendation</h1>
+        <p class="subtitle">Find the best crops for your field based on soil, season and weather. Get suitability scores and estimated yield for each crop.</p>
+
+        <div class="form-grid">
+            <div class="input-group">
+                <label>Field Area *</label>
+                <input type="number" id="area" placeholder="e.g. 5" min="0.1" step="0.1" required>
+            </div>
+            <div class="input-group">
+                <label>Area Unit</label>
+                <select id="areaUnit">
+                    <option value="hectare">Hectare</option>
+                    <option value="acre">Acre</option>
+                </select>
+            </div>
+            <div class="input-group">
+                <label>Season</label>
+                <select id="season">
+                    <option value="kharif">Kharif</option>
+                    <option value="rabi">Rabi</option>
+                    <option value="summer">Summer</option>
+                </select>
+            </div>
+            <div class="input-group">
+                <label>Soil Type</label>
+                <select id="soilType">
+                    <option value="alluvial">Alluvial</option>
+                    <option value="black">Black</option>
+                    <option value="red">Red</option>
+                    <option value="laterite">Laterite</option>
+                    <option value="sandy">Sandy / Loam</option>
+                </select>
+            </div>
+            <div class="input-group">
+                <label>Rainfall Expectation</label>
+                <select id="rainfall">
+                    <option value="normal">Normal</option>
+                    <option value="above">Above Normal</option>
+                    <option value="below">Below Normal</option>
+                </select>
+            </div>
+            <div class="input-group location-row">
+                <div class="input-group" style="flex:1;min-width:200px;">
+                    <label>Location / Region</label>
+                    <input type="text" id="region" placeholder="e.g. Punjab, UP or pick on map">
+                    <div class="map-coords" id="coordsDisplay"></div>
+                </div>
+                <button type="button" class="map-btn" onclick="openMapModal()">📍 Pick on map</button>
+            </div>
+            <input type="hidden" id="locationLat">
+            <input type="hidden" id="locationLng">
+            <input type="hidden" id="locationIsWater" value="">
+            <div class="input-group">
+                <label>Previous Year Yield (optional)</label>
+                <input type="number" id="prevYield" placeholder="qtl/ha" min="0" step="0.1">
+            </div>
+        </div>
+
+        <button class="submit-btn" onclick="getCropRecommendations()">Get crop recommendations</button>
+
+        <div id="result" class="result-box"></div>
+    </div>
+
+    <div class="map-modal" id="mapModal">
+        <div class="map-modal-content">
+            <div class="map-modal-header">
+                <h3>Click on the map to set your field location</h3>
+                <button type="button" class="map-modal-close" onclick="closeMapModal()" aria-label="Close">&times;</button>
+            </div>
+            <div id="mapContainer"></div>
+            <div class="map-modal-footer">
+                <span class="coords-display" id="modalCoords">Click on map to select a point</span>
+                <button type="button" class="btn-use-location" id="btnUseLocation" disabled onclick="useSelectedLocation()">Use this location</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous"></script>
+<script>
+    const CROPS = [
+        { key: 'rice', name: 'Rice (paddy)', qtlPerHa: 25, unit: 'quintals/ha', soils: { alluvial: 100, black: 75, red: 50, laterite: 40, sandy: 45 }, seasons: { kharif: 100, rabi: 30, summer: 60 }, rain: { above: 100, normal: 85, below: 50 } },
+        { key: 'wheat', name: 'Wheat', qtlPerHa: 35, unit: 'quintals/ha', soils: { alluvial: 100, black: 95, red: 70, laterite: 50, sandy: 65 }, seasons: { rabi: 100, kharif: 20, summer: 40 }, rain: { normal: 100, above: 85, below: 70 } },
+        { key: 'maize', name: 'Maize', qtlPerHa: 28, unit: 'quintals/ha', soils: { alluvial: 95, black: 90, red: 80, laterite: 60, sandy: 75 }, seasons: { kharif: 100, rabi: 85, summer: 70 }, rain: { normal: 100, above: 90, below: 65 } },
+        { key: 'cotton', name: 'Cotton', qtlPerHa: 18, unit: 'bales/ha', soils: { black: 100, alluvial: 90, red: 95, laterite: 55, sandy: 70 }, seasons: { kharif: 100, rabi: 25, summer: 50 }, rain: { normal: 100, above: 85, below: 60 } },
+        { key: 'sugarcane', name: 'Sugarcane', qtlPerHa: 700, unit: 'quintals/ha', soils: { alluvial: 100, black: 95, red: 75, laterite: 60, sandy: 55 }, seasons: { kharif: 90, rabi: 70, summer: 85 }, rain: { above: 100, normal: 80, below: 55 } },
+        { key: 'groundnut', name: 'Groundnut', qtlPerHa: 18, unit: 'quintals/ha', soils: { sandy: 95, alluvial: 85, red: 90, black: 75, laterite: 80 }, seasons: { kharif: 100, rabi: 70, summer: 85 }, rain: { normal: 100, above: 85, below: 65 } },
+        { key: 'soybean', name: 'Soybean', qtlPerHa: 12, unit: 'quintals/ha', soils: { alluvial: 95, black: 90, red: 85, laterite: 65, sandy: 75 }, seasons: { kharif: 100, rabi: 60, summer: 70 }, rain: { normal: 100, above: 90, below: 60 } },
+        { key: 'tomato', name: 'Tomato', qtlPerHa: 220, unit: 'quintals/ha', soils: { alluvial: 90, black: 95, red: 85, laterite: 70, sandy: 80 }, seasons: { rabi: 95, summer: 85, kharif: 70 }, rain: { normal: 100, above: 85, below: 75 } },
+        { key: 'potato', name: 'Potato', qtlPerHa: 220, unit: 'quintals/ha', soils: { alluvial: 100, black: 90, red: 75, laterite: 60, sandy: 85 }, seasons: { rabi: 100, kharif: 40, summer: 55 }, rain: { normal: 100, above: 80, below: 70 } },
+        { key: 'onion', name: 'Onion', qtlPerHa: 180, unit: 'quintals/ha', soils: { alluvial: 95, black: 90, red: 80, laterite: 65, sandy: 85 }, seasons: { rabi: 100, kharif: 50, summer: 75 }, rain: { normal: 100, above: 80, below: 70 } }
+    ];
+    const SOIL_FACTOR = { alluvial: 1.08, black: 1.05, red: 0.95, laterite: 0.88, sandy: 0.92 };
+    const RAIN_FACTOR = { normal: 1, above: 1.06, below: 0.88 };
+    const SEASON_FACTOR = { kharif: 1, rabi: 1.02, summer: 0.96 };
+
+    function getCropRecommendations() {
+        var area = parseFloat(document.getElementById('area').value);
+        var areaUnit = document.getElementById('areaUnit').value;
+        var season = document.getElementById('season').value;
+        var soilType = document.getElementById('soilType').value;
+        var rainfall = document.getElementById('rainfall').value;
+        var region = document.getElementById('region').value.trim();
+        var prevYield = document.getElementById('prevYield').value ? parseFloat(document.getElementById('prevYield').value) : null;
+        if (!area || area <= 0) { alert('Please enter a valid field area.'); return; }
+        var locLat = document.getElementById('locationLat').value;
+        var locLng = document.getElementById('locationLng').value;
+        if (locLat && locLng && document.getElementById('locationIsWater').value === '1') {
+            alert('The selected location appears to be a water body (e.g. river, lake, sea). Crop recommendation is only for agricultural land. Please pick a field location on land.');
+            return;
+        }
+        var areaHa = area;
+        if (areaUnit === 'acre') areaHa = area * 0.404686;
+        function soilScore(c) { return c.soils[soilType] != null ? c.soils[soilType] : 70; }
+        function seasonScore(c) { return c.seasons[season] != null ? c.seasons[season] : 60; }
+        function rainScore(c) { return c.rain[rainfall] != null ? c.rain[rainfall] : 70; }
+        var results = CROPS.map(function(c) {
+            var s = (soilScore(c) * 0.4) + (seasonScore(c) * 0.35) + (rainScore(c) * 0.25);
+            var pct = Math.min(100, Math.round(s));
+            var base = c.qtlPerHa;
+            var factorSoil = SOIL_FACTOR[soilType] || 1;
+            var factorRain = RAIN_FACTOR[rainfall] || 1;
+            var factorSeason = SEASON_FACTOR[season] || 1;
+            if (prevYield != null && prevYield > 0) base = (base * 0.6) + (prevYield * 0.4);
+            var yieldPerHa = base * factorSoil * factorRain * factorSeason;
+            var totalYield = yieldPerHa * areaHa;
+            var yieldStr = totalYield.toFixed(1) + ' ' + c.unit;
+            if (c.key === 'cotton') yieldStr = totalYield.toFixed(1) + ' bales (~' + (totalYield * 170).toFixed(0) + ' kg)';
+            return { name: c.name, key: c.key, pct: pct, yieldStr: yieldStr };
+        });
+        results.sort(function(a, b) { return b.pct - a.pct; });
+        var resultEl = document.getElementById('result');
+        var html = '<h2>Recommended crops for your field</h2>';
+        html += '<p style="color:#555;margin-bottom:0.5rem;font-size:0.9rem;">Suitability % reflects how well each crop matches your soil type, season and rainfall. Higher % = better fit.</p>';
+        html += '<div class="crop-rec-list">';
+        results.forEach(function(r) {
+            html += '<div class="crop-rec-item"><div><span class="crop-name">' + r.name + '</span><div class="crop-rec-bar-wrap"><div class="crop-rec-bar" style="width:' + r.pct + '%"></div></div></div><div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap;"><span class="crop-pct">' + r.pct + '%</span><span class="crop-yield">Est. yield: ' + r.yieldStr + '</span></div></div>';
+        });
+        html += '</div>';
+        html += '<p class="section-title">Input summary</p><ul class="factor-list">';
+        html += '<li><span>Field area</span><span>' + area + ' ' + (areaUnit === 'hectare' ? 'ha' : 'acres') + ' (' + areaHa.toFixed(2) + ' ha)</span></li>';
+        html += '<li><span>Soil type</span><span>' + soilType.charAt(0).toUpperCase() + soilType.slice(1) + '</span></li>';
+        html += '<li><span>Season</span><span>' + season.charAt(0).toUpperCase() + season.slice(1) + '</span></li>';
+        html += '<li><span>Rainfall</span><span>' + rainfall.replace(/\b\w/g, function(l) { return l.toUpperCase(); }) + '</span></li>';
+        if (region) html += '<li><span>Region</span><span>' + region + '</span></li>';
+        var locLat = document.getElementById('locationLat').value;
+        var locLng = document.getElementById('locationLng').value;
+        if (locLat && locLng) html += '<li><span>Location (map)</span><span>' + parseFloat(locLat).toFixed(5) + ', ' + parseFloat(locLng).toFixed(5) + '</span></li>';
+        if (prevYield != null) html += '<li><span>Previous year yield</span><span>' + prevYield + ' qtl/ha</span></li>';
+        html += '</ul><div class="recommendation-box"><h3>Tips</h3><ul><li>Top-ranked crops best match your soil, season and rainfall.</li><li>Estimated yield assumes good agronomic practices and normal weather.</li><li>For exact variety and schedule, consult local agriculture office.</li></ul></div>';
+        resultEl.innerHTML = html;
+        resultEl.classList.add('active');
+    }
+    function toggleMode() { document.body.classList.toggle('dark'); var btn = document.querySelector('.toggle-btn'); btn.textContent = document.body.classList.contains('dark') ? '☀️ Light' : '🌙 Dark'; }
+    function isWaterBody(data) {
+        if (!data) return false;
+        var t = (data.type || '').toLowerCase();
+        var c = (data.class || '').toLowerCase();
+        var waterTypes = ['river', 'stream', 'canal', 'lake', 'reservoir', 'pond', 'bay', 'sea', 'ocean', 'marine', 'water', 'waterway', 'drain'];
+        if (waterTypes.indexOf(t) >= 0) return true;
+        if (c === 'waterway') return true;
+        var addr = data.address || {};
+        if (addr.water || addr.river || addr.lake || addr.sea || addr.ocean || addr.reservoir || addr.stream) return true;
+        return false;
+    }
+    var map = null, locationMarker = null, selectedLat = null, selectedLng = null, selectedLocationName = '', selectedLocationIsWater = false;
+    function openMapModal() {
+        document.getElementById('mapModal').classList.add('active');
+        if (!map) {
+            map = L.map('mapContainer', { zoomControl: true }).setView([20.5937, 78.9629], 5);
+            var satellite = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { attribution: '&copy; Esri' });
+            var streets = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap' });
+            satellite.addTo(map);
+            L.control.layers({ 'Satellite': satellite, 'Street': streets }).addTo(map);
+            map.on('click', onMapClick);
+        }
+        selectedLat = null; selectedLng = null; selectedLocationName = ''; selectedLocationIsWater = false;
+        if (locationMarker) { map.removeLayer(locationMarker); locationMarker = null; }
+        document.getElementById('modalCoords').innerHTML = 'Click on map to select a point';
+        document.getElementById('btnUseLocation').disabled = true;
+    }
+    function closeMapModal() { document.getElementById('mapModal').classList.remove('active'); }
+    function getLocationNameFromResponse(data) { var a = data.address || {}; return a.village || a.town || a.city || a.district || a.county || a.state || data.display_name || ''; }
+    function onMapClick(e) {
+        var lat = e.latlng.lat, lng = e.latlng.lng;
+        selectedLat = lat; selectedLng = lng; selectedLocationName = ''; selectedLocationIsWater = false;
+        if (locationMarker) map.removeLayer(locationMarker);
+        locationMarker = L.marker([lat, lng]).addTo(map);
+        document.getElementById('modalCoords').innerHTML = 'Lat: ' + lat.toFixed(5) + ', Lng: ' + lng.toFixed(5) + '<br><span style="color:#666;">Fetching location name…</span>';
+        document.getElementById('btnUseLocation').disabled = false;
+        fetch('https://nominatim.openstreetmap.org/reverse?format=json&lat=' + lat + '&lon=' + lng + '&zoom=14').then(function(r) { return r.json(); }).then(function(data) {
+            selectedLocationName = getLocationNameFromResponse(data);
+            selectedLocationIsWater = isWaterBody(data);
+            var popupContent = selectedLocationName ? '<strong>' + selectedLocationName + '</strong><br><span style="font-size:11px;color:#666;">' + lat.toFixed(5) + ', ' + lng.toFixed(5) + '</span>' : lat.toFixed(5) + ', ' + lng.toFixed(5);
+            if (selectedLocationIsWater) popupContent = '<span style="color:#c62828;">⚠️ Water body – not suitable for crops</span><br>' + popupContent;
+            locationMarker.bindPopup(popupContent).openPopup();
+            var footerHtml = 'Lat: ' + lat.toFixed(5) + ', Lng: ' + lng.toFixed(5);
+            if (selectedLocationName) footerHtml += '<br><strong>' + selectedLocationName + '</strong>';
+            if (selectedLocationIsWater) footerHtml += '<br><span style="color:#c62828;">⚠️ This location is a water body. Pick land for crop recommendation.</span>';
+            document.getElementById('modalCoords').innerHTML = footerHtml;
+        }).catch(function() {
+            locationMarker.bindPopup(lat.toFixed(5) + ', ' + lng.toFixed(5)).openPopup();
+            document.getElementById('modalCoords').innerHTML = 'Lat: ' + lat.toFixed(5) + ', Lng: ' + lng.toFixed(5);
+        });
+    }
+    function useSelectedLocation() {
+        if (selectedLat == null || selectedLng == null) return;
+        document.getElementById('locationLat').value = selectedLat;
+        document.getElementById('locationLng').value = selectedLng;
+        document.getElementById('locationIsWater').value = selectedLocationIsWater ? '1' : '';
+        var display = selectedLat.toFixed(5) + ', ' + selectedLng.toFixed(5);
+        if (selectedLocationName) display = selectedLocationName + ' · ' + display;
+        if (selectedLocationIsWater) display = '⚠️ Water body – ' + display;
+        document.getElementById('coordsDisplay').textContent = '📍 ' + display;
+        if (selectedLocationName) document.getElementById('region').value = selectedLocationName;
+        closeMapModal();
+    }
+</script>
+</body>
+</html>
